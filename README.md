@@ -183,7 +183,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs install, typechec
 | Question | Answer | Headline |
 | --- | --- | --- |
 | Does it solve PS-03? | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) | All 5 "must have" lines traced to code and tests |
-| Does it work? | [TESTING.md](TESTING.md) | 121 unit and integration tests, 16 browser tests |
+| Does it work? | [TESTING.md](TESTING.md) | 121 unit and integration tests, 17 browser tests |
 | Is it safe? | [SECURITY.md](SECURITY.md) · [API_DOCS.md](API_DOCS.md) | One wrapper checks sign-in, input and limits |
 | Can everyone use it? | [ACCESSIBILITY.md](ACCESSIBILITY.md) | 0 axe violations on 17 screens |
 | Is it efficient? | [EFFICIENCY.md](EFFICIENCY.md) | No AI call to mark an answer |
