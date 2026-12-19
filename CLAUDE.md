@@ -33,7 +33,8 @@ password defaults to `teacher-demo`.
 - `lib/engine/` — pure, deterministic, unit-tested logic. No I/O.
   - `fractions.ts`, `misconceptions.ts` (M01–M06 bug library), `verification.ts`, `mastery.ts` (replay → state;
     mastery rule), `plan.ts` (next question + "why"), `review.ts` (Leitner spaced review, streaks),
-    `material.ts` (problem/chapter detection in uploaded text), `records.ts` (Geniffy label codec, externalIds)
+    `material.ts` (problem/chapter detection in uploaded text),
+    `quiz.ts` (questions from any uploaded material: printed, fill-the-gap, grounded AI), `records.ts` (Geniffy label codec, externalIds)
   - `concepts/` — one `ConceptDef` per concept: fractions_add, probability_basic, sql_join, sql_groupby, stack_lifo
     (generate, solve, diagnose, understand, present per theme). `registry.ts` holds CONCEPTS, SUBJECTS, THEMES,
     INTERESTS and `presentValidated` (theme validation with fallback to exam format).
@@ -60,6 +61,8 @@ password defaults to `teacher-demo`.
   deterministic engine decides. Never store model guesses or generated explanations as student facts.
 - Never fabricate Geniffy responses, learning analytics, placement readiness percentages, hiring probabilities,
   company hiring criteria or interview questions. Company skills come only from a pasted official job description.
+- Questions from a student's own material (`lib/engine/quiz.ts`) are revision only: never written to Geniffy, never counted
+  towards mastery. Gemini may propose them, but `groundedItem()` keeps one only if its answer is word for word in the text.
 - Insights never draw conclusions from fewer than 5 attempts and never claim causes.
 - Teachers/coordinators never see a student's interests unless the student opted in (`consents` table).
 - Synthetic student data only. No copyrighted characters, logos or third-party artwork (the logo in
@@ -86,4 +89,5 @@ Railway: `Dockerfile` + `railway.json` (web, healthcheck `/api/health/ready`), P
 - Docker images were not test-built (no Docker daemon where they were written).
 - On-device OCR: `next.config.ts` copies Tesseract's worker/WASM from node_modules to `public/tesseract/` (git-ignored) so
   the CSP allows no CDN scripts; only its language data is fetched from jsDelivr.
-- My material extracts practice problems only for fraction sums and coloured-ball probability.
+- My material asks questions on any subject, but only fraction sums and coloured-ball probability reach the exact verifier
+  and mistake memory.

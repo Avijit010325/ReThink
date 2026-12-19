@@ -66,3 +66,38 @@ test("an unreadable photo with no AI key offers on-device reading or typing", as
   await expect(page.getByRole("button", { name: "Read on this device" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Looks right, save it" })).toBeDisabled();
 });
+
+test("a biology PDF asks questions from its own content", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("radio", { name: "Demo" }).click();
+  await page.getByRole("button", { name: /Sneha Dutta/ }).click();
+  await page.waitForTimeout(1500);
+  await page.goto("/material");
+  await page.getByLabel("Choose a photo or PDF").setInputFiles({
+    name: "Life processes.pdf", mimeType: "application/pdf",
+    buffer: pdfWith(["Photosynthesis is the process by which green plants make their own food.", "The green pigment that absorbs light is called chlorophyll.", "Mitochondria are the organelles where aerobic respiration happens.", "Glucose is stored in plants in the form of starch.", "1. Which pigment absorbs light?", "(a) Melanin (b) Chlorophyll (c) Keratin (d) Haemoglobin", "Answer: b", "2. What is glucose stored as?"]),
+  });
+  await expect(page.getByText(/questions ready from this material/)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Looks right, save it" }).click();
+
+  // Saving goes straight to the questions.
+  await expect(page.getByRole("heading", { name: "Which pigment absorbs light?" })).toBeVisible();
+  await page.getByRole("radio", { name: "Chlorophyll" }).check();
+  await page.getByRole("button", { name: "Check my answer" }).click();
+  await expect(page.getByText("Correct", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Next question" }).click();
+
+  await expect(page.getByRole("heading", { name: "What is glucose stored as?" })).toBeVisible();
+  await page.getByLabel("Your answer").fill("starch");
+  await page.getByRole("button", { name: "Compare with my material" }).click();
+  await expect(page.getByText("Glucose is stored in plants in the form of starch.")).toBeVisible();
+  await page.getByRole("button", { name: "I got it right" }).click();
+
+  await expect(page.getByRole("heading", { name: /_____/ })).toBeVisible();
+  while (await page.getByRole("button", { name: "Skip" }).isVisible()) await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.getByRole("heading", { name: "You got 2 of 2 right" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to my material" }).click();
+  await page.locator("li", { hasText: "Life processes" }).getByRole("button", { name: /Delete/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Nothing saved yet.")).toBeVisible();
+});

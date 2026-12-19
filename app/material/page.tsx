@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, Cpu, FileText, Loader2, Lock, ScanText, Sparkles, Trash2, Type, Upload } from "lucide-react";
+import { ArrowLeft, Camera, Cpu, FileText, ListChecks, Loader2, Lock, ScanText, Sparkles, Trash2, Type, Upload } from "lucide-react";
 import { useRequireRole } from "@/components/shared/app-shell";
 import { api, type ApiError, useApi } from "@/components/shared/api";
 import { Panel, StatusPill } from "@/components/shared/dash";
 import { useApp } from "@/components/shared/providers";
 import { ErrorState, PageSkeleton } from "@/components/shared/states";
+import { MaterialQuiz } from "@/components/learn/material-quiz";
 import { QuestionPlayer } from "@/components/learn/question-player";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,10 +37,13 @@ export default function MaterialPage() {
   const { lang } = useApp();
   const { data, error, loading, reload } = useApi<{ materials: Material[] }>(gate.ok ? "/api/material" : null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [quiz, setQuiz] = useState<{ id: string; title: string } | null>(null);
   const [playing, setPlaying] = useState<{ material: Material; index: number } | null>(null);
 
   if (!gate.ok || (loading && !data)) return <PageSkeleton />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
+
+  if (quiz) return <MaterialQuiz key={quiz.id} id={quiz.id} title={quiz.title} onBack={() => { setQuiz(null); reload(); }} />;
 
   if (playing) {
     const p = playing.material.problems[playing.index];
@@ -66,15 +70,15 @@ export default function MaterialPage() {
         <h1 className="mt-1 text-[26px] font-semibold tracking-tight">{lang === "en" ? "Practise from your own notes" : "নিজের নোট থেকে অনুশীলন"}</h1>
         <p className="mt-1 max-w-2xl text-[13.5px] text-muted">
           {lang === "en"
-            ? "Upload a textbook page, worksheet or your notes. You check the text, ReThink finds the problems it can mark exactly, and your mistakes on them are remembered like any other."
-            : "পাঠ্যবইয়ের পাতা, ওয়ার্কশিট বা নোট আপলোড করো। লেখাটা তুমি মিলিয়ে নাও, ReThink যে প্রশ্ন ঠিকভাবে যাচাই করতে পারে তা খুঁজে নেয়।"}
+            ? "Upload a textbook page, worksheet or your notes. You check the text, then ReThink asks you questions from it. Fraction and probability problems it finds also go into your mistake memory."
+            : "পাঠ্যবইয়ের পাতা, ওয়ার্কশিট বা নোট আপলোড করো। লেখাটা তুমি মিলিয়ে নাও, তারপর ReThink সেখান থেকেই প্রশ্ন করবে।"}
         </p>
         <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted"><Lock className="size-3.5" /> {lang === "en" ? "Private to you. The file itself isn't stored, only the text you confirm. Delete it any time." : "শুধু তোমার। ফাইল রাখা হয় না, শুধু তোমার মিলিয়ে নেওয়া লেখা।"}</p>
       </section>
 
       <AnimatePresence mode="wait">
         {draft ? (
-          <ReviewDraft key="review" draft={draft} setDraft={setDraft} onSaved={() => { setDraft(null); reload(); }} />
+          <ReviewDraft key="review" draft={draft} setDraft={setDraft} onSaved={(m) => { setDraft(null); reload(); if (m.questions > 0) setQuiz({ id: m.id, title: m.title }); }} />
         ) : (
           <Uploader key="upload" onDraft={setDraft} />
         )}
@@ -85,7 +89,7 @@ export default function MaterialPage() {
           <p className="text-[13px] text-muted">{lang === "en" ? "Nothing saved yet." : "এখনও কিছু রাখা নেই।"}</p>
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
-            {data.materials.map((m) => <MaterialCard key={m.id} m={m} onPlay={(index) => setPlaying({ material: m, index })} onDeleted={reload} />)}
+            {data.materials.map((m) => <MaterialCard key={m.id} m={m} onQuiz={() => setQuiz({ id: m.id, title: m.title })} onPlay={(index) => setPlaying({ material: m, index })} onDeleted={reload} />)}
           </ul>
         )}
       </Panel>
@@ -154,7 +158,7 @@ function Uploader({ onDraft }: { onDraft: (d: Draft) => void }) {
   );
 }
 
-function ReviewDraft({ draft, setDraft, onSaved }: { draft: Draft; setDraft: (d: Draft | null) => void; onSaved: () => void }) {
+function ReviewDraft({ draft, setDraft, onSaved }: { draft: Draft; setDraft: (d: Draft | null) => void; onSaved: (m: { id: string; title: string; questions: number }) => void }) {
   const { lang } = useApp();
   const reduce = useReducedMotion();
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
@@ -194,8 +198,8 @@ function ReviewDraft({ draft, setDraft, onSaved }: { draft: Draft; setDraft: (d:
     setSaving(true);
     setError(null);
     try {
-      await api("/api/material", { method: "POST", json: { title: draft.title, text: draft.text, engine: draft.engine === "none" ? "typed" : draft.engine } });
-      onSaved();
+      const saved = await api<Analysis & { id: string }>("/api/material", { method: "POST", json: { title: draft.title, text: draft.text, engine: draft.engine === "none" ? "typed" : draft.engine } });
+      onSaved({ id: saved.id, title: draft.title, questions: saved.questions });
     } catch (e) {
       setError(e as ApiError);
     } finally {
@@ -238,14 +242,20 @@ function ReviewDraft({ draft, setDraft, onSaved }: { draft: Draft; setDraft: (d:
 
         {a && (
           <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <p role="status" className="flex items-center gap-2 rounded-xl bg-accent-soft px-3.5 py-2.5 text-[13.5px] font-medium text-accent md:col-span-2">
+              <ListChecks className="size-4 shrink-0" />
+              {a.questions > 0
+                ? lang === "en" ? `${a.questions} question${a.questions === 1 ? "" : "s"} ready from this material. Save it to start.` : `এই নোট থেকে ${num(lang, a.questions)}টি প্রশ্ন তৈরি। রাখলেই শুরু।`
+                : lang === "en" ? "No questions yet. Full sentences or numbered questions work best." : "এখনও প্রশ্ন পাওয়া যায়নি। পুরো বাক্য বা নম্বর দেওয়া প্রশ্ন থাকলে ভালো হয়।"}
+            </p>
             <div className="rounded-xl border border-line bg-white p-3">
               <p className="flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-wide text-muted"><ScanText className="size-3.5" /> {lang === "en" ? "Topics found" : "পাওয়া বিষয়"}</p>
-              {a.chapters.length === 0 ? <p className="mt-1.5 text-[13px] text-muted">{lang === "en" ? "No ReThink chapter recognised. You can still save it." : "কোনো অধ্যায় মেলেনি।"}</p> : (
+              {a.chapters.length === 0 ? <p className="mt-1.5 text-[13px] text-muted">{lang === "en" ? "Not one of ReThink's built-in chapters. You still get questions from it." : "কোনো অধ্যায় মেলেনি।"}</p> : (
                 <ul className="mt-1.5 space-y-1.5">{a.chapters.map((c) => <li key={c.concept} className="text-[13px]"><Badge tone="accent">{c.name[lang]}</Badge> <span className="text-[11.5px] text-muted">{lang === "en" ? "because of" : "কারণ"}: {c.matched.join(", ")}</span></li>)}</ul>
               )}
             </div>
             <div className="rounded-xl border border-line bg-white p-3">
-              <p className="flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-wide text-muted"><Sparkles className="size-3.5" /> {lang === "en" ? "Problems ReThink can mark" : "যে প্রশ্ন যাচাই করা যাবে"} · {num(lang, a.problems.length)}</p>
+              <p className="flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-wide text-muted"><Sparkles className="size-3.5" /> {lang === "en" ? "Maths for your mistake memory" : "ভুলের স্মৃতিতে যাবে যে অঙ্ক"} · {num(lang, a.problems.length)}</p>
               {a.problems.length === 0 ? <p className="mt-1.5 text-[13px] text-muted">{lang === "en" ? "None found. Fraction sums (3/4 + 2/5) and coloured-ball probability questions are recognised." : "কিছু পাওয়া যায়নি।"}</p> : (
                 <ul className="mt-1.5 flex flex-wrap gap-1.5">{a.problems.map((p) => <li key={p.label}><Badge tone="neutral"><span className="tabular">{p.label}</span></Badge></li>)}</ul>
               )}
@@ -263,7 +273,7 @@ function ReviewDraft({ draft, setDraft, onSaved }: { draft: Draft; setDraft: (d:
   );
 }
 
-function MaterialCard({ m, onPlay, onDeleted }: { m: Material; onPlay: (index: number) => void; onDeleted: () => void }) {
+function MaterialCard({ m, onQuiz, onPlay, onDeleted }: { m: Material; onQuiz: () => void; onPlay: (index: number) => void; onDeleted: () => void }) {
   const { lang } = useApp();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -297,7 +307,8 @@ function MaterialCard({ m, onPlay, onDeleted }: { m: Material; onPlay: (index: n
       <p className="mt-2 line-clamp-3 whitespace-pre-line text-[12.5px] text-ink/70">{m.preview}</p>
       {m.chapters.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{m.chapters.map((c) => <Badge key={c.concept} tone="accent">{c.name[lang]}</Badge>)}</div>}
       <div className="mt-auto flex flex-wrap gap-2 pt-3">
-        {m.problems.length > 0 && <Button size="sm" onClick={() => onPlay(0)}>{lang === "en" ? `Practise my ${m.problems.length} problem${m.problems.length > 1 ? "s" : ""}` : `আমার ${num(lang, m.problems.length)}টি প্রশ্ন অনুশীলন`}</Button>}
+        {m.questions !== 0 && <Button size="sm" onClick={onQuiz}><ListChecks /> {lang === "en" ? `Questions from this${m.questions ? ` (${m.questions})` : ""}` : `এখান থেকে প্রশ্ন${m.questions ? ` (${num(lang, m.questions)})` : ""}`}</Button>}
+        {m.problems.length > 0 && <Button size="sm" variant={m.questions !== 0 ? "secondary" : "default"} onClick={() => onPlay(0)}>{lang === "en" ? `Practise my ${m.problems.length} problem${m.problems.length > 1 ? "s" : ""}` : `আমার ${num(lang, m.problems.length)}টি প্রশ্ন অনুশীলন`}</Button>}
         {m.chapters[0] && <Button asChild size="sm" variant="secondary"><Link href={`/study?concept=${m.chapters[0].concept}&mode=practice`}>{lang === "en" ? "More on this chapter" : "এই অধ্যায়ে আরও"}</Link></Button>}
       </div>
       {error && <div className="mt-2"><ErrorState error={error} /></div>}

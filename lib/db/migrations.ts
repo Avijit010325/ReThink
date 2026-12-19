@@ -123,6 +123,14 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       create index materials_user_idx on materials (user_id, created_at desc);
     `,
   },
+  {
+    version: 4,
+    name: "material_quiz",
+    sql: `
+      alter table materials add column quiz jsonb;
+      alter table materials add column quiz_engine text;
+    `,
+  },
 ];
 
 export async function migrate(db: Db) {

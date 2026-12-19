@@ -78,6 +78,55 @@ describe("reading uploads", () => {
   });
 });
 
+describe("questions from the material itself", () => {
+  const LINES = ["Photosynthesis is the process by which green plants make their own food.", "The green pigment that absorbs light is called chlorophyll.", "Mitochondria are the organelles where aerobic respiration happens.", "Glucose is stored in plants in the form of starch.", "1. Which pigment absorbs light?", "(a) Melanin (b) Chlorophyll (c) Keratin (d) Haemoglobin", "Answer: b", "2. What is glucose stored as?"];
+
+  it("a science PDF gives questions with no key; answers stay on the server until asked", async () => {
+    const r = await M.extractUpload({ bytes: pdfWith(LINES), type: "application/pdf", name: "bio.pdf" });
+    const saved = await M.saveMaterial(person, { title: "Biology", text: r.text, engine: "pdf-text" });
+    expect(saved.problems).toHaveLength(0);
+    expect(saved.questions).toBeGreaterThanOrEqual(4);
+    expect((await M.listMaterials(person))[0].questions).toBe(saved.questions);
+
+    const quiz = await M.materialQuiz(person, saved.id);
+    expect(JSON.stringify(quiz)).not.toMatch(/"answer"|"passage"/);
+    const mcq = quiz.questions[0];
+    expect(mcq).toMatchObject({ origin: "printed", options: ["Melanin", "Chlorophyll", "Keratin", "Haemoglobin"], markable: true });
+    expect(await M.answerQuiz(person, saved.id, mcq.id, 1)).toMatchObject({ correct: true });
+    expect(await M.answerQuiz(person, saved.id, mcq.id, 0)).toMatchObject({ correct: false, answer: 1 });
+    await expect(M.answerQuiz(person, saved.id, mcq.id, null)).rejects.toMatchObject({ status: 400 });
+    const open = quiz.questions[1];
+    expect(open).toMatchObject({ options: [], markable: false });
+    expect(await M.answerQuiz(person, saved.id, open.id, null)).toMatchObject({ correct: null, passage: expect.stringContaining("starch") });
+
+    const other = { ...person, id: "s11" };
+    await expect(M.materialQuiz(other, saved.id)).rejects.toMatchObject({ status: 404 });
+    await expect(M.answerQuiz(other, saved.id, mcq.id, 1)).rejects.toMatchObject({ status: 404 });
+    await M.deleteMaterial(person, saved.id);
+  });
+
+  it("with Gemini, keeps only questions whose answer is in the text, and reuses them", async () => {
+    const saved = await M.saveMaterial(person, { title: "Biology", text: LINES.join("\n"), engine: "typed" });
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    (await import("@/lib/env")).resetEnvCache();
+    const questions = [
+      { question: "What stores the glucose?", options: ["starch", "protein", "fat", "water"], answerIndex: 0, evidence: "Glucose is stored in plants in the form of starch." },
+      { question: "Who discovered the cell?", options: ["Robert Hooke", "Darwin", "Newton", "Curie"], answerIndex: 0, evidence: "Robert Hooke discovered the cell in 1665." },
+    ];
+    const f = vi.fn(async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ questions }) }] } }] }), { status: 200 }));
+    vi.stubGlobal("fetch", f);
+    const quiz = await M.materialQuiz(person, saved.id);
+    expect(quiz.questions.filter((q) => q.origin === "ai").map((q) => q.prompt)).toEqual(["What stores the glucose?"]);
+    expect(quiz.questions.filter((q) => q.origin === "printed")).toHaveLength(2);
+    expect(await M.materialQuiz(person, saved.id)).toEqual(quiz);
+    expect(f).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+    vi.stubEnv("GEMINI_API_KEY", "");
+    (await import("@/lib/env")).resetEnvCache();
+    await M.deleteMaterial(person, saved.id);
+  });
+});
+
 describe("save → practise my own problem → delete", () => {
   it("re-derives problems on the server, checks answers with the exact verifier, and deletes everywhere", async () => {
     const saved = await M.saveMaterial(person, { title: "Fractions homework", text: "Homework\n1) 2/3 + 1/4\n2) 1/2 + 1/5", engine: "typed" });
