@@ -184,7 +184,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs install, typechec
 | --- | --- |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, Radix UI, Framer Motion, Lucide, custom SVG charts, Tesseract.js (on-device OCR) |
 | Backend | Next.js route handlers (`standalone` Docker build), PostgreSQL via `pg` (in-process PGlite for local/tests), Zod, `unpdf` (PDF text), optional worker (`scripts/worker.ts`) |
-| AI model | Gemini (`gemini-2.5-flash` default, optional & advisory only, Zod-validated) |
+| AI model | Gemini (`gemini-3.5-flash-lite` default, optional & advisory only, Zod-validated) |
 | Memory | [Geniffy](https://geniffy.com) (`geniffy` TypeScript SDK `^0.8.0`) |
 
 ## Team

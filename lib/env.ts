@@ -5,7 +5,7 @@ import { z } from "zod";
 const Schema = z.object({
   GENIFFY_API_KEY: z.string().trim().optional(),
   GEMINI_API_KEY: z.string().trim().optional(),
-  GEMINI_MODEL: z.string().trim().default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().trim().default("gemini-3.5-flash-lite"),
   SESSION_SECRET: z.string().trim().optional(),
   TEACHER_DEMO_PASSWORD: z.string().trim().optional(),
   APP_URL: z.string().trim().default("http://localhost:3000"),
