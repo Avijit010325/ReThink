@@ -12,7 +12,7 @@ export type GlassItem = { href?: string; value?: string; label: React.ReactNode;
  * segmented control (value + onSelect). Keyboard: links/buttons are native, arrows move within a segmented control.
  */
 export function GlassNav({
-  items, active, onSelect, size = "md", ariaLabel, vertical = false, className,
+  items, active, onSelect, size = "md", ariaLabel, vertical = false, wrap = false, className, itemClassName,
 }: {
   items: GlassItem[];
   active: string | null;
@@ -20,7 +20,9 @@ export function GlassNav({
   size?: "sm" | "md";
   ariaLabel: string;
   vertical?: boolean;
+  wrap?: boolean;
   className?: string;
+  itemClassName?: string;
 }) {
   const id = useId();
   const reduce = useReducedMotion();
@@ -44,7 +46,7 @@ export function GlassNav({
         role={onSelect ? "radiogroup" : undefined}
         aria-label={ariaLabel}
         onKeyDown={onKey}
-        className={cn("glass-track relative inline-flex gap-1 rounded-full p-1", vertical && "flex-col rounded-[22px]", className)}
+        className={cn("glass-track relative inline-flex gap-1 rounded-full p-1", vertical && "flex-col rounded-[22px]", wrap && "flex-wrap rounded-[20px]", className)}
       >
         {items.map((it) => {
           const k = keyOf(it);
@@ -75,7 +77,7 @@ export function GlassNav({
               </span>
             </>
           );
-          const cls = cn("glass-item group relative flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent/60", pad);
+          const cls = cn("glass-item group relative flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent/60", pad, itemClassName);
           return it.href ? (
             <Link key={k} href={it.href} data-glass-item aria-current={on ? "page" : undefined} title={it.title} className={cls}>{inner}</Link>
           ) : (

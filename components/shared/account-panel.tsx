@@ -58,7 +58,7 @@ export function AccountPanel() {
             </ul>
           ) : <p className="mb-4 text-[13px] text-muted">{en ? "Not in a class yet. Your teacher sees only students who join their class." : "এখনও কোনো ক্লাসে নেই।"}</p>}
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void call("join", "/api/classes", { action: "join", code }, () => { setCode(""); setMsg(en ? "Joined." : "যোগ দিয়েছ।"); reloadClasses(); }); }}>
-            <Input aria-label={en ? "Class code" : "ক্লাস কোড"} placeholder={en ? "Class code" : "ক্লাস কোড"} value={code} onChange={(e) => setCode(e.target.value)} maxLength={12} className="font-mono uppercase tracking-widest" />
+            <Input id="join-class-code" name="classCode" aria-label={en ? "Class code" : "ক্লাস কোড"} placeholder={en ? "Class code" : "ক্লাস কোড"} value={code} onChange={(e) => setCode(e.target.value)} maxLength={12} className="font-mono uppercase tracking-widest" />
             <Button type="submit" disabled={busy === "join" || code.trim().length < 4}>{en ? "Join" : "যোগ দাও"}</Button>
           </form>
         </Panel>

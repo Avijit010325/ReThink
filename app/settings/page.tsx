@@ -74,7 +74,7 @@ export default function SettingsPage() {
       {done && <p role="status" className="rounded-xl bg-success-soft p-3 text-[14px]">{lang === "en" ? `Deleted your ${done}. Geniffy confirmed the source is gone.` : `তোমার ${done} মুছে দেওয়া হয়েছে।`}</p>}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader className="flex-row items-center justify-between"><CardTitle>{lang === "en" ? "Profile" : "প্রোফাইল"}</CardTitle>{p && <Button size="sm" variant="subtle" onClick={() => setEditing(0)}><Pencil /> {lang === "en" ? "Edit" : "বদলাও"}</Button>}</CardHeader>
           <CardContent className="divide-y divide-line">
             {!p ? <EmptyState title={lang === "en" ? "No profile saved" : "প্রোফাইল নেই"} action={<Button onClick={() => setEditing(0)}>{lang === "en" ? "Set up" : "তৈরি করো"}</Button>} /> : <>
@@ -87,9 +87,9 @@ export default function SettingsPage() {
             </>}
           </CardContent>
         </Card>
-        <Card>
+        <Card className="min-w-0">
           <CardHeader className="flex-row items-center justify-between"><CardTitle>{lang === "en" ? "Interests & preferences" : "আগ্রহ ও পছন্দ"}</CardTitle>{pr && <Button size="sm" variant="subtle" onClick={() => setEditing(3)}><Pencil /> {lang === "en" ? "Edit" : "বদলাও"}</Button>}</CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="min-w-0 space-y-3">
             {!pr ? <EmptyState title={lang === "en" ? "No preferences saved" : "পছন্দ নেই"} action={<Button onClick={() => setEditing(3)}>{lang === "en" ? "Add" : "যোগ করো"}</Button>} /> : <>
               <div className="flex flex-wrap gap-1.5">{pr.interests.map((i) => <Badge key={i} tone="accent">{INTERESTS.find((x) => x.id === i)?.name[lang] ?? i}</Badge>)}{pr.customInterests && <Badge tone="neutral">{pr.customInterests}</Badge>}</div>
               <div>
@@ -97,7 +97,7 @@ export default function SettingsPage() {
                 <PersonalisationControl value={pr.personalisation} onChange={() => reload()} />
               </div>
               <div>
-                <p className="mb-2 text-[13px] text-muted">{lang === "en" ? "Themes I don't want (tap to switch off)" : "যে থিম চাই না"}</p>
+                <p className="mb-2 text-[13px] text-muted">{lang === "en" ? "Themes allowed (tap to turn on or off)" : "যে থিম ব্যবহার হবে (ট্যাপ করে চালু বা বন্ধ করো)"}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {(Object.keys(THEMES) as (keyof typeof THEMES)[]).filter((k) => k !== "exam").map((k) => (
                     <button key={k} onClick={() => toggleTheme(k)} disabled={!!busy} aria-pressed={!pr.disabledThemes.includes(k)}

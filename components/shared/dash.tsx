@@ -23,7 +23,7 @@ export function Trend({ now, before }: { now: number; before: number }) {
   if (now === before) return null;
   const up = now > before;
   return (
-    <span className={cn("inline-flex size-[18px] items-center justify-center rounded-[5px] text-white", up ? "bg-success" : "bg-error")} title={`${now} vs ${before} the week before`} aria-label={up ? "up on last week" : "down on last week"}>
+    <span role="img" className={cn("inline-flex size-[18px] items-center justify-center rounded-[5px] text-white", up ? "bg-success" : "bg-error")} title={`${now} vs ${before} the week before`} aria-label={up ? "up on last week" : "down on last week"}>
       {up ? <ArrowUpRight className="size-3.5" strokeWidth={2.6} /> : <ArrowDownRight className="size-3.5" strokeWidth={2.6} />}
     </span>
   );
@@ -58,7 +58,7 @@ export function PageHeader({ title, subtitle, back, kpis, actions }: { title: Re
         </div>
       </div>
       {kpis && <div className="flex flex-wrap items-end gap-x-9 gap-y-4">{kpis}</div>}
-      {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:ml-auto">{actions}</div>}
     </div>
   );
 }

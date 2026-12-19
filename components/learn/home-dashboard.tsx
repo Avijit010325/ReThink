@@ -141,7 +141,7 @@ export function HomeDashboard({ data }: { data: HomeData }) {
         <div className="min-w-0 space-y-4">
         <section className="hero relative overflow-hidden rounded-[20px] p-5 md:p-6">
           <p className="text-[12px] font-medium uppercase tracking-wide text-accent">{lang === "en" ? "Recommended next" : "এরপর যা করবে"}</p>
-          <p className="mt-2 max-w-2xl text-[17px] leading-relaxed text-ink">{data.recommendation ? data.recommendation.text[lang] : (lang === "en" ? "No mistakes on record yet. A first session will show where to focus." : "এখনও কোনো ভুল জমা নেই। প্রথম সেশন দেখাবে কোথায় মন দিতে হবে।")}</p>
+          <p className="mt-2 max-w-2xl text-[17px] leading-relaxed text-ink">{data.recommendation ? data.recommendation.text[lang] : tot.attempts > 0 ? (lang === "en" ? "All recorded mistakes are mastered for now. Practise a new question or try a transfer check to stay sharp." : "এখন পর্যন্ত জমা থাকা সব ভুল আয়ত্ত হয়েছে। নতুন প্রশ্ন বা ট্রান্সফার টেস্ট করে ঝালাই রাখো।") : (lang === "en" ? "No mistakes on record yet. A first session will show where to focus." : "এখনও কোনো ভুল জমা নেই। প্রথম সেশন দেখাবে কোথায় মন দিতে হবে।")}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button asChild size="lg"><Link href={recHref}>{data.recommendation ? (lang === "en" ? "Start this session" : "এই সেশন শুরু করো") : (lang === "en" ? "Start" : "শুরু করো")} <ArrowRight /></Link></Button>
             {data.upcomingVerification.length > 0 && <span className="text-[12.5px] text-muted">{lang === "en" ? `${data.upcomingVerification.length} waiting for verification` : `${num(lang, data.upcomingVerification.length)}টি যাচাইয়ের অপেক্ষায়`}</span>}
@@ -235,7 +235,7 @@ function ReviewWidget({ data }: { data: HomeData }) {
             <motion.li key={r.concept} custom={i} variants={rise} initial={reduce ? false : "hidden"} animate="show" className="flex items-center gap-3 rounded-xl border border-line bg-white p-2.5">
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px]">{r.name[lang]}</span>
-                <span className="mt-1 flex gap-1" aria-label={`Box ${r.box} of 5`}>{[1, 2, 3, 4, 5].map((b) => <span key={b} className={cn("pip", b <= r.box && "on")} />)}</span>
+                <span role="img" className="mt-1 flex gap-1" aria-label={`Box ${r.box} of 5`}>{[1, 2, 3, 4, 5].map((b) => <span key={b} className={cn("pip", b <= r.box && "on")} />)}</span>
               </span>
               <span className={cn("text-[11.5px]", r.due ? "font-medium text-error" : "text-muted")}>{r.reason === "open_mistake" && r.due ? (lang === "en" ? "open mistake" : "খোলা ভুল") : dueText(lang, r.dueAt, now)}</span>
               {r.due && <Button asChild size="sm" variant="secondary"><Link href={data.placement ? `/placement?concept=${r.concept}` : `/study?concept=${r.concept}&mode=practice`}>{lang === "en" ? "Review" : "রিভিউ"}</Link></Button>}

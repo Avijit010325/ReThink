@@ -75,7 +75,9 @@ export default function TeacherPage() {
   const copy = async () => { await navigator.clipboard?.writeText(cls.joinCode).catch(() => undefined); setCopied(true); setTimeout(() => setCopied(false), 1500); };
 
   const switcher = data.classes.length > 1 && (
-    <GlassNav size="sm" ariaLabel="Class" active={cls.id} onSelect={(v) => setClassId(v)} items={data.classes.map((c) => ({ value: c.id, label: c.name.length > 26 ? `${c.name.slice(0, 24)}…` : c.name, title: c.name }))} />
+    <div className="min-w-0 max-w-full overflow-x-auto">
+      <GlassNav size="sm" wrap ariaLabel="Class" className="max-w-full" active={cls.id} onSelect={(v) => setClassId(v)} items={data.classes.map((c) => ({ value: c.id, label: c.name.length > 26 ? `${c.name.slice(0, 24)}…` : c.name, title: c.name }))} />
+    </div>
   );
   const tools = (
     <>
@@ -228,24 +230,46 @@ function SchoolBody({ d, extra, cls, subtitle, tools, onSyllabus, busy, onChange
 
         <Panel title="Interventions" tools={<span className="text-[11.5px] text-muted">Assign sends targeted practice to every student in the class</span>}>
           {assignErr && <div className="mb-3"><ErrorState error={assignErr} /></div>}
-          <Table>
-            <THead><TR><TH>Misconception</TH><TH>Students</TH><TH>Priority</TH><TH>Intervention</TH><TH><span className="sr-only">Assign</span></TH></TR></THead>
-            <TBody>
-              {d.rows.map((r) => (
-                <TR key={r.id}>
-                  <TD className="font-medium">{r.name[lang]}<p className="text-[11px] font-normal text-muted">{r.students.join(", ")}</p></TD>
-                  <TD className="tabular">{num(lang, r.affected)}</TD>
-                  <TD><Badge tone={PRI[r.priority as keyof typeof PRI] ?? "neutral"}>{r.priority}</Badge></TD>
-                  <TD className="text-muted">{r.intervention[lang]}</TD>
-                  <TD>
-                    {r.affected > 0 && (assignedIds.has(r.id)
-                      ? <StatusPill tone="success">Assigned</StatusPill>
-                      : <Button size="sm" variant="secondary" disabled={!!assigning} onClick={() => assign({ action: "create", classId: cls.id, concept: MISCONCEPTION_CONCEPT[r.id as MisconceptionId], misconception: r.id, note: r.intervention.en.slice(0, 300), dueDays: 3 }, r.id)}>{assigning === r.id ? "…" : "Assign"}</Button>)}
-                  </TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
+          <ul className="space-y-3 md:hidden">
+            {d.rows.map((r) => (
+              <li key={r.id} className="rounded-2xl border border-line bg-white p-3.5 text-[13px]">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium text-ink">{r.name[lang]}</p>
+                    <p className="text-[11.5px] text-muted">{r.students.join(", ")}</p>
+                  </div>
+                  <Badge tone={PRI[r.priority as keyof typeof PRI] ?? "neutral"}>{r.priority}</Badge>
+                </div>
+                <p className="mt-2 text-[12.5px] text-muted">{r.intervention[lang]}</p>
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <span className="tabular text-[12px] text-muted">{num(lang, r.affected)} {r.affected === 1 ? "student" : "students"}</span>
+                  {r.affected > 0 && (assignedIds.has(r.id)
+                    ? <StatusPill tone="success">Assigned</StatusPill>
+                    : <Button size="sm" variant="secondary" disabled={!!assigning} onClick={() => assign({ action: "create", classId: cls.id, concept: MISCONCEPTION_CONCEPT[r.id as MisconceptionId], misconception: r.id, note: r.intervention.en.slice(0, 300), dueDays: 3 }, r.id)}>{assigning === r.id ? "…" : "Assign"}</Button>)}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block">
+            <Table>
+              <THead><TR><TH>Misconception</TH><TH>Students</TH><TH>Priority</TH><TH>Intervention</TH><TH><span className="sr-only">Assign</span></TH></TR></THead>
+              <TBody>
+                {d.rows.map((r) => (
+                  <TR key={r.id}>
+                    <TD className="font-medium">{r.name[lang]}<p className="text-[11px] font-normal text-muted">{r.students.join(", ")}</p></TD>
+                    <TD className="tabular">{num(lang, r.affected)}</TD>
+                    <TD><Badge tone={PRI[r.priority as keyof typeof PRI] ?? "neutral"}>{r.priority}</Badge></TD>
+                    <TD className="text-muted">{r.intervention[lang]}</TD>
+                    <TD className="whitespace-nowrap">
+                      {r.affected > 0 && (assignedIds.has(r.id)
+                        ? <StatusPill tone="success">Assigned</StatusPill>
+                        : <Button size="sm" variant="secondary" disabled={!!assigning} onClick={() => assign({ action: "create", classId: cls.id, concept: MISCONCEPTION_CONCEPT[r.id as MisconceptionId], misconception: r.id, note: r.intervention.en.slice(0, 300), dueDays: 3 }, r.id)}>{assigning === r.id ? "…" : "Assign"}</Button>)}
+                    </TD>
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+          </div>
         </Panel>
 
         <Panel title={<span className="flex items-center gap-2"><ClipboardList className="size-4 text-accent" /> Assignments</span>} tools={<span className="text-[11.5px] text-muted">completion is judged from each student&apos;s memory evidence</span>}>

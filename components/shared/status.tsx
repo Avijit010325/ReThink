@@ -25,14 +25,14 @@ export function Progression({ m, compact }: { m: MisconceptionView; compact?: bo
   ];
   return (
     <div>
-      <ol className="flex items-center gap-1" aria-label={t("mastery")}>
+      <ol className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-1" aria-label={t("mastery")}>
         {steps.map((s, i) => (
-          <li key={s.key} className="flex flex-1 items-center gap-1">
+          <li key={s.key} className="flex min-w-0 items-center gap-1.5 sm:flex-1 sm:gap-1">
             <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px]", s.on ? "border-success bg-success text-white" : "border-line bg-white text-muted")} aria-hidden>
               {s.on ? <Check className="size-3" /> : i + 1}
             </span>
             {!compact && <span className={cn("truncate text-[12px]", s.on ? "font-medium text-ink" : "text-muted")}>{t(s.key)}{s.note && i === 1 ? ` ${s.note}` : ""}</span>}
-            {i < steps.length - 1 && <span className={cn("h-px flex-1", steps[i + 1].on ? "bg-success" : "bg-line")} />}
+            {i < steps.length - 1 && <span className={cn("hidden h-px flex-1 sm:block", steps[i + 1].on ? "bg-success" : "bg-line")} />}
             <span className="sr-only">{s.on ? "done" : "not yet"}</span>
           </li>
         ))}

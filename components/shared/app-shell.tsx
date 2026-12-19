@@ -74,23 +74,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
         <header className="glass-header border-b border-black/[0.06]">
           <div className="mx-auto flex h-[60px] max-w-[1240px] items-center gap-3 px-4 md:h-[68px] md:gap-4 md:px-8">
-            <Link href={user?.role === "teacher" ? "/teacher" : "/"} className="flex min-w-0 items-center gap-2.5" aria-label="ReThink home">
+            <Link href={user?.role === "teacher" ? "/teacher" : "/"} className="flex min-w-0 items-center gap-2.5" title="ReThink home">
               <LogoMark size={32} />
               <span className="hidden leading-tight sm:block">
                 <span className="block text-[15px] font-semibold tracking-tight">ReThink</span>
                 <span className="block text-[11px] text-muted">{user?.role === "teacher" ? "Teacher workspace" : "Learning memory"}</span>
               </span>
+              <span className="sr-only sm:hidden">ReThink</span>
             </Link>
-            <nav aria-label="Main" className="hidden flex-1 justify-center md:flex">
-              {nav.length > 0 && <GlassNav ariaLabel="Main" active={activeHref} items={nav.map(({ href, key }) => ({ href, label: t(key) }))} />}
-            </nav>
+            {nav.length > 0 ? (
+              <nav aria-label="Main" className="hidden flex-1 justify-center md:flex">
+                <GlassNav ariaLabel="Main" active={activeHref} items={nav.map(({ href, key }) => ({ href, label: t(key) }))} />
+              </nav>
+            ) : (
+              <div className="hidden flex-1 md:block" />
+            )}
             <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
               <LangToggle />
               {user && (
                 <>
-                  <Link href={user.role === "teacher" ? "/teacher/classes" : "/settings"} className="icon-tile w-auto gap-2 px-1.5 text-[13px] sm:px-2.5" title={user.name} aria-label={user.name}>
-                    <span className="flex size-6 items-center justify-center rounded-full bg-accent-soft text-[10.5px] font-semibold text-accent">{user.initials}</span>
+                  <Link href={user.role === "teacher" ? "/teacher/classes" : "/settings"} className="icon-tile w-auto gap-2 px-1.5 text-[13px] sm:px-2.5" title={user.name}>
+                    <span className="flex size-6 items-center justify-center rounded-full bg-accent-soft text-[10.5px] font-semibold text-accent" aria-hidden="true">{user.initials}</span>
                     <span className="hidden max-w-32 truncate lg:inline">{user.name}</span>
+                    <span className="sr-only lg:hidden">{user.name}</span>
                   </Link>
                   <button onClick={signOut} className="icon-tile" aria-label={t("signOut")} title={t("signOut")}>
                     <LogOut className="size-4" />
@@ -113,10 +119,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       {nav.length > 0 && (
-        <nav className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),10px)] md:hidden" aria-label="Main">
+        <nav className="fixed inset-x-0 bottom-0 z-30 px-2 pb-[max(env(safe-area-inset-bottom),10px)] md:hidden" aria-label="Main">
           <div className="glass mx-auto max-w-md rounded-full border border-white/70 shadow-[0_12px_30px_-12px_rgba(16,24,40,0.35)]">
-            <GlassNav ariaLabel="Main" active={activeHref} className="flex w-full justify-between bg-transparent shadow-none" size="sm"
-              items={nav.map(({ href, key, Icon }) => ({ href, label: <span className="flex flex-col items-center gap-0.5"><Icon className="size-[18px]" /><span className="text-[10.5px]">{SHORT[href]?.[lang] ?? t(key)}</span></span> }))} />
+            <GlassNav ariaLabel="Main" active={activeHref} className="flex w-full justify-between gap-0.5 bg-transparent shadow-none" itemClassName="flex-1 min-w-0 px-1 py-1.5" size="sm"
+              items={nav.map(({ href, key, Icon }) => ({ href, label: <span className="flex max-w-full flex-col items-center gap-0.5"><Icon className="size-[17px]" /><span className="max-w-full truncate text-[10px] leading-tight">{SHORT[href]?.[lang] ?? t(key)}</span></span> }))} />
           </div>
         </nav>
       )}

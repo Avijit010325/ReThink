@@ -31,5 +31,5 @@ export const GET = route({ name: "health", auth: "none", rate: { limit: 120, win
     teacherLogin: teacherDemoStatus(),
     time: new Date().toISOString(),
   };
-  return Response.json(body, { status: ok ? 200 : 503 });
+  return Response.json(body, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
 });

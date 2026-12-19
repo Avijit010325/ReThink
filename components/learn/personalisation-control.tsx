@@ -34,8 +34,8 @@ export function PersonalisationControl({ value, onChange }: { value: Preferences
     }
   }
   return (
-    <div aria-busy={saving} className="-m-1.5 max-w-[calc(100%+12px)] overflow-x-auto p-1.5">
-      <GlassNav size="sm" ariaLabel="Personalisation" active={current} onSelect={(v) => pick(v as Preferences["personalisation"])} items={MODES.map((m) => ({ value: m.id, label: m[lang] }))} />
+    <div aria-busy={saving} className="min-w-0 max-w-full">
+      <GlassNav size="sm" wrap ariaLabel="Personalisation" className="max-w-full" active={current} onSelect={(v) => pick(v as Preferences["personalisation"])} items={MODES.map((m) => ({ value: m.id, label: m[lang] }))} />
     </div>
   );
 }

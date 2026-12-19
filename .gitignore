@@ -20,6 +20,9 @@ next-env.d.ts
 .env*
 !.env.example
 
+# local dev PGlite database
+.pglite/
+
 # misc
 .DS_Store
 *.pem

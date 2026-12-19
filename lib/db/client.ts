@@ -104,9 +104,11 @@ async function openPglite(): Promise<Db> {
 
 async function open(): Promise<Db> {
   const url = process.env.DATABASE_URL?.trim();
+  const isProd = process.env.VERCEL_ENV === "production" || process.env.RAILWAY_ENVIRONMENT_NAME === "production";
+  const allowLocalDb = (process.env.MEMORY_MODE === "local-test" || process.env.USE_LOCAL_DB === "on") && !isProd && process.env.NEXT_PHASE !== "phase-production-build";
   let db: Db;
   if (url) db = await openPostgres(url);
-  else if (process.env.MEMORY_MODE === "local-test" && process.env.VERCEL_ENV !== "production" && process.env.RAILWAY_ENVIRONMENT_NAME !== "production") db = await openPglite();
+  else if (allowLocalDb) db = await openPglite();
   else throw new ConfigError("DATABASE_URL is not set. Add a Postgres database (on Railway: + New → Database → PostgreSQL) and reference DATABASE_URL.");
   await migrate(db);
   const { ensureDemoDirectory } = await import("./accounts");

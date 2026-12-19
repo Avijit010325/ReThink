@@ -101,8 +101,8 @@ function Placement() {
           <div className="mt-4 rounded-2xl border border-line bg-white/70 p-4">
             <p className="text-[14.5px] leading-relaxed">{data.recommended.why[lang]}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button  onClick={() => setSession({ concept: data.recommended!.concept, kind: "practice" })}><Play /> {lang === "en" ? "Start where my evidence points" : "প্রমাণ যেখানে বলছে সেখান থেকে শুরু"}</Button>
-              <Button variant="secondary" onClick={() => setSession({ concept: data.recommended!.concept, kind: "mock" })}><ClipboardCheck /> {lang === "en" ? "Mock assessment (10 min)" : "মক পরীক্ষা (১০ মিনিট)"}</Button>
+              <Button className="h-auto min-h-10 max-w-full whitespace-normal py-2 text-left" onClick={() => setSession({ concept: data.recommended!.concept, kind: "practice" })}><Play /> {lang === "en" ? "Start where my evidence points" : "প্রমাণ যেখানে বলছে সেখান থেকে শুরু"}</Button>
+              <Button className="h-auto min-h-10 max-w-full whitespace-normal py-2 text-left" variant="secondary" onClick={() => setSession({ concept: data.recommended!.concept, kind: "mock" })}><ClipboardCheck /> {lang === "en" ? "Mock assessment (10 min)" : "মক পরীক্ষা (১০ মিনিট)"}</Button>
             </div>
           </div>
         )}
@@ -115,13 +115,13 @@ function Placement() {
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="role">{lang === "en" ? "Role" : "রোল"}</Label>
-            <select id="role" value={data.profile.role} disabled={!!busy} onChange={(e) => setGoal({ role: e.target.value })} className="h-11 w-full rounded-xl border border-line bg-white px-3 text-[14px]">
+            <select id="role" name="role" autoComplete="off" value={data.profile.role} disabled={!!busy} onChange={(e) => setGoal({ role: e.target.value })} className="h-11 w-full rounded-xl border border-line bg-white px-3 text-[14px]">
               {data.roles.map((r) => <option key={r}>{r}</option>)}
             </select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="company">{lang === "en" ? "Company (label only)" : "কোম্পানি (শুধু লেবেল)"}</Label>
-            <select id="company" value={data.profile.company ?? ""} disabled={!!busy} onChange={(e) => setGoal({ company: e.target.value || undefined })} className="h-11 w-full rounded-xl border border-line bg-white px-3 text-[14px]">
+            <select id="company" name="company" autoComplete="off" value={data.profile.company ?? ""} disabled={!!busy} onChange={(e) => setGoal({ company: e.target.value || undefined })} className="h-11 w-full rounded-xl border border-line bg-white px-3 text-[14px]">
               <option value="">{lang === "en" ? "No specific company" : "নির্দিষ্ট কোম্পানি নেই"}</option>
               {data.companies.map((c) => <option key={c}>{c}</option>)}
             </select>

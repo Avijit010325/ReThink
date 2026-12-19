@@ -76,7 +76,7 @@ export function LearningMap({ nodes, placement }: { nodes: HomeData["map"]; plac
           <motion.path d={`M ${PAD - 18} ${BUS_Y} H ${width - PAD + 10}`} stroke={LINE.idle} strokeWidth={1.4} fill="none"
             initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} />
           <circle cx={PAD - 18} cy={BUS_Y} r={5} fill="#15181d" />
-          <text x={PAD - 8} y={BUS_Y - 10} fontSize={10} fill="#7b828b">{lang === "en" ? "you" : "তুমি"}</text>
+          <text x={PAD - 8} y={BUS_Y - 10} fontSize={10} fill="#59616b">{lang === "en" ? "you" : "তুমি"}</text>
 
           {layout.map(({ n, x, cx, chips }, i) => {
             const tone = n.status === "open" ? LINE.open : n.status === "steady" ? LINE.ok : LINE.idle;
@@ -92,7 +92,7 @@ export function LearningMap({ nodes, placement }: { nodes: HomeData["map"]; plac
                 {/* Rack: a 6×4 grid of the latest answers, newest bottom-right */}
                 <motion.g
                   role="button" tabIndex={0} aria-pressed={selected}
-                  aria-label={`${n.name[lang]}: ${n.attempts} attempts, ${n.verified} verified, ${n.misconceptions.filter((m) => m.status !== "MASTERED").length} open mistakes`}
+                  aria-label={`${n.name[lang]}: ${n.attempts} ${n.attempts === 1 ? "attempt" : "attempts"}, ${n.verified} verified, ${n.misconceptions.filter((m) => m.status !== "MASTERED").length} open ${n.misconceptions.filter((m) => m.status !== "MASTERED").length === 1 ? "mistake" : "mistakes"}`}
                   onClick={() => setSel(selected ? null : { kind: "concept", c: n })}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSel(selected ? null : { kind: "concept", c: n }); } }}
                   className="map-node cursor-pointer outline-none"
@@ -110,8 +110,8 @@ export function LearningMap({ nodes, placement }: { nodes: HomeData["map"]; plac
                         transition={{ delay: reduce ? 0 : 0.25 + i * 0.07 + k * 0.012 }} />
                     );
                   })}
-                  <text x={x + 8} y={RACK_Y + RACK_H - 9} fontSize={11.5} fontWeight={500} fill="#15181d">{n.name[lang].length > 20 ? `${n.name[lang].slice(0, 19)}…` : n.name[lang]}</text>
-                  <text x={x + RACK_W - 8} y={RACK_Y + RACK_H - 9} fontSize={10} fill="#7b828b" textAnchor="end">{num(lang, n.attempts)}</text>
+                  <text aria-hidden="true" x={x + 8} y={RACK_Y + RACK_H - 9} fontSize={11.5} fontWeight={500} fill="#15181d">{n.name[lang].length > 20 ? `${n.name[lang].slice(0, 19)}…` : n.name[lang]}</text>
+                  <text aria-hidden="true" x={x + RACK_W - 8} y={RACK_Y + RACK_H - 9} fontSize={10} fill="#59616b" textAnchor="end">{num(lang, n.attempts)}</text>
                 </motion.g>
 
                 {chips.map(({ m, x: mx }, j) => {
@@ -133,7 +133,7 @@ export function LearningMap({ nodes, placement }: { nodes: HomeData["map"]; plac
                         <rect x={mx - CHIP_W / 2 + 2} y={CHIP_Y + 4} width={CHIP_W} height={CHIP_H} rx={6} fill="#000" opacity={0.1} />
                         <rect x={mx - CHIP_W / 2} y={CHIP_Y} width={CHIP_W} height={CHIP_H} rx={6} fill={t === "ok" ? "#4fb86a" : t === "verifying" ? "#e7a63a" : "#f06464"} stroke={on ? "#15181d" : "none"} strokeWidth={1.5} />
                         <rect x={mx - CHIP_W / 2 + 5} y={CHIP_Y + 5} width={CHIP_W - 10} height={CHIP_H - 10} rx={3} fill="#fff" opacity={0.22} />
-                        <text x={mx} y={CHIP_Y + 19} fontSize={10.5} fontWeight={700} fill="#fff" textAnchor="middle" fontFamily="ui-monospace, monospace">{m.id}</text>
+                        <text aria-hidden="true" x={mx} y={CHIP_Y + 19} fontSize={10.5} fontWeight={700} fill="#fff" textAnchor="middle" fontFamily="ui-monospace, monospace">{m.id}</text>
                       </motion.g>
                     </g>
                   );
@@ -195,7 +195,7 @@ export function LearningMap({ nodes, placement }: { nodes: HomeData["map"]; plac
         <button className="icon-tile size-8" onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))} aria-label={lang === "en" ? "Zoom out" : "ছোট করো"}><Minus className="size-3.5" /></button>
         <button className="icon-tile size-8" onClick={() => setZoom(1)} aria-label={lang === "en" ? "Reset zoom" : "আগের মাপে"}><Maximize2 className="size-3.5" /></button>
       </div>
-      <div className="pointer-events-none absolute bottom-3 left-4 flex flex-wrap gap-3 text-[10.5px] text-muted">
+      <div className="pointer-events-none flex flex-wrap gap-x-3 gap-y-1 px-4 pb-3 pt-1 text-[10.5px] text-muted sm:absolute sm:bottom-3 sm:left-4 sm:p-0 sm:pr-14">
         {[["#1fa64c", lang === "en" ? "verified" : "যাচাই"], ["#2f6bff", lang === "en" ? "right, method not shown" : "ঠিক, পদ্ধতি ছাড়া"], ["#ec3f3f", lang === "en" ? "wrong / open" : "ভুল / খোলা"]].map(([c, l]) => (
           <span key={l} className="flex items-center gap-1"><span className="size-2 rounded-[2px]" style={{ background: c }} />{l}</span>
         ))}
