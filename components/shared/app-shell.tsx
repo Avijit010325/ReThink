@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
         <header className="glass-header border-b border-black/[0.06]">
           <div className="mx-auto flex h-[60px] max-w-[1240px] items-center gap-3 px-4 md:h-[68px] md:gap-4 md:px-8">
-            <Link href={user?.role === "teacher" ? "/teacher" : "/"} className="flex min-w-0 items-center gap-2.5" title="ReThink home">
+            <Link href={user?.role === "teacher" ? "/teacher" : "/"} className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" title="ReThink home">
               <LogoMark size={32} />
               <span className="hidden leading-tight sm:block">
                 <span className="block text-[15px] font-semibold tracking-tight">ReThink</span>
@@ -97,8 +97,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <>
                   <Link href={user.role === "teacher" ? "/teacher/classes" : "/settings"} className="icon-tile w-auto gap-2 px-1.5 text-[13px] sm:px-2.5" title={user.name}>
                     <span className="flex size-6 items-center justify-center rounded-full bg-accent-soft text-[10.5px] font-semibold text-accent" aria-hidden="true">{user.initials}</span>
-                    <span className="hidden max-w-32 truncate lg:inline">{user.name}</span>
-                    <span className="sr-only lg:hidden">{user.name}</span>
+                    {/* From xl the header menu needs this space, so the initials stand in for the full name. */}
+                    <span className="hidden max-w-32 truncate lg:inline xl:hidden">{user.name}</span>
+                    <span className="sr-only lg:hidden xl:inline">{user.name}</span>
                   </Link>
                   <button onClick={signOut} className="icon-tile" aria-label={t("signOut")} title={t("signOut")}>
                     <LogOut className="size-4" />

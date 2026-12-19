@@ -18,7 +18,7 @@ npm run clean            # delete .next (fixes stale Turbopack errors)
 npm run dev:local:webpack  # if Turbopack can't open local ports (sandboxes)
 
 npm run typecheck && npm run lint && npm test     # 121 unit + integration tests (vitest)
-npm run build && npm run test:e2e                 # 16 Playwright tests (port 3100, local-test env)
+npm run build && npm run test:e2e                 # 17 Playwright tests (port 3100, local-test env)
 npm run test:live        # real Geniffy round trip; needs GENIFFY_API_KEY
 npm run db:migrate       # apply Postgres migrations (also run automatically on first request)
 npm run seed             # synthetic class + placement cohort
