@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-math: "Inter Variable", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+
+  /* Calm, neutral operations-dashboard palette: grey canvas, white panels, blue for selection, green/red for state. */
+  --color-bg: #eceef1;
+  --color-canvas: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-ink: #15181d;
+  --color-muted: #7b828b;
+  --color-accent: #2f6bff;
+  --color-accent-soft: #e9f0ff;
+  --color-tile-blue: #eef3ff;
+  --color-tile-peach: #f3f4f6;
+  --color-tile-mint: #ecf7f0;
+  --color-sky: #3aa8f5;
+  --color-success: #1fa64c;
+  --color-success-soft: #e8f6ed;
+  --color-warning: #d08712;
+  --color-warning-soft: #fcf3e3;
+  --color-error: #ec3f3f;
+  --color-error-soft: #fdecec;
+  --color-line: #e4e7eb;
+
+  --radius-xl: 12px;
+  --radius-2xl: 20px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px -18px rgba(16, 24, 40, 0.18);
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass {
+  background: rgba(244, 245, 247, 0.72);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+/* The sticky header must stay readable over any content, including where backdrop blur isn't supported. */
+.glass-header {
+  background: rgba(244, 245, 247, 0.94);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* A light panel with a soft blue haze in one corner. */
+.hero {
+  background:
+    radial-gradient(70% 90% at 0% 0%, rgba(47, 107, 255, 0.13), transparent 60%),
+    radial-gradient(50% 70% at 100% 100%, rgba(31, 166, 76, 0.08), transparent 60%),
+    linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
+}
+.hero-soft {
+  background: radial-gradient(60% 120% at 0% 0%, rgba(47, 107, 255, 0.09), transparent 60%), linear-gradient(180deg, #ffffff 0%, #f7f8f9 100%);
+}
+
+/* ---------- Liquid glass ---------- */
+
+/* The track a glass capsule slides along. */
+.glass-track {
+  background: rgba(21, 24, 29, 0.045);
+  box-shadow: inset 0 1px 2px rgba(21, 24, 29, 0.06), inset 0 0 0 1px rgba(21, 24, 29, 0.03);
+}
+
+/* A clear, thick capsule: bright rims top and bottom, faint refraction tint, specular streak, soft drop shadow. */
+.liquid-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.62) 42%, rgba(255, 255, 255, 0.5) 62%, rgba(255, 255, 255, 0.82) 100%);
+  backdrop-filter: blur(8px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(8px) saturate(190%) brightness(1.04);
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 1),
+    inset 0 -1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 -10px 14px -12px rgba(21, 24, 29, 0.28),
+    inset 0 8px 12px -12px rgba(21, 24, 29, 0.18),
+    0 0 0 0.5px rgba(21, 24, 29, 0.1),
+    0 2px 4px -1px rgba(21, 24, 29, 0.1),
+    0 10px 22px -10px rgba(21, 24, 29, 0.32);
+  pointer-events: none;
+}
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 2px;
+  height: 42%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+  opacity: 0.75;
+}
+.liquid-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 140% at 50% 125%, rgba(47, 107, 255, 0.12), transparent 55%),
+    radial-gradient(40% 80% at 4% 50%, rgba(255, 255, 255, 0.7), transparent 70%),
+    radial-gradient(40% 80% at 96% 50%, rgba(255, 255, 255, 0.7), transparent 70%);
+}
+.liquid-glass.is-dark {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.24) 100%);
+}
+
+/* Hover hint before selecting. */
+.glass-item:hover .glass-hover {
+  opacity: 1;
+}
+.glass-hover {
+  opacity: 0;
+  transition: opacity 180ms ease;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(21, 24, 29, 0.04);
+}
+
+@layer components {
+  /* Square icon buttons like the reference's top-right controls. Layered so Tailwind utilities (w-auto, size-8, px-*) can override it. */
+  .icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+    transition: background 150ms, box-shadow 150ms;
+  }
+  .icon-tile:hover {
+    box-shadow: 0 4px 12px -6px rgba(16, 24, 40, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Learning map (the reference's warehouse floor) ---------- */
+.map-canvas {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(21, 24, 29, 0.07) 1px, transparent 0) 0 0 / 18px 18px,
+    linear-gradient(180deg, #f6f7f9 0%, #eef0f3 100%);
+  border: 1px solid var(--color-line);
+  min-height: 260px;
+}
+.map-node:focus-visible > rect:nth-child(2) {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+
+/* A floating frosted card (the reference's "Haulix" popover), built from the same glass recipe as the menu. */
+.glass-card {
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.86));
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 0 0 0.5px rgba(21, 24, 29, 0.08),
+    0 18px 40px -18px rgba(21, 24, 29, 0.35);
+}
+
+/* Leitner box pips. */
+.pip { width: 14px; height: 5px; border-radius: 9999px; background: #dde1e6; }
+.pip.on { background: var(--color-success); }
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card { transition: none; }
+}
