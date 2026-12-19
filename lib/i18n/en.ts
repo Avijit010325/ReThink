@@ -16,6 +16,7 @@ export const en = {
   solutionSteps: "Solution steps",
   navClasses: "Classes",
   navHome: "Home",
+  navMaterial: "My material",
   navStudy: "Study Studio",
   navPlacement: "Placement Studio",
   navChallenge: "Visual Challenge",

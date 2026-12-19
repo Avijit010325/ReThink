@@ -106,6 +106,23 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       create index audit_detail_idx on audit_log using gin (detail);
     `,
   },
+  {
+    version: 3,
+    name: "study_materials",
+    sql: `
+      create table materials (
+        id text primary key,
+        user_id text not null references users(id) on delete cascade,
+        title text not null check (length(title) between 1 and 120),
+        text text not null check (length(text) <= 20000),
+        engine text not null,
+        problems jsonb not null default '[]'::jsonb,
+        chapters jsonb not null default '[]'::jsonb,
+        created_at timestamptz not null default now()
+      );
+      create index materials_user_idx on materials (user_id, created_at desc);
+    `,
+  },
 ];
 
 export async function migrate(db: Db) {

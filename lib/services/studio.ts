@@ -300,3 +300,29 @@ export async function transferReport(person: Person, concept: ConceptId) {
 
 export const newId = () => randomUUID();
 export type { Plan };
+
+/**
+ * A problem the student brought from their own material, checked by the same exact verifier. Presented in exam
+ * format ("standard"), so a verified answer is independent evidence like any other.
+ */
+export async function ownQuestion(person: Person, q: Canonical, source: string, lang: Lang) {
+  const log: MemoryLog = [];
+  const subject = student(person.id);
+  const [{ state }, prof] = await Promise.all([loadLearner(subject, log), getProfile(person.id)]);
+  const token: CanonicalToken = { q, theme: "exam", presentation: "standard", mode: "practice", stage: 0 };
+  const vp = presentValidated(q, "exam", lang);
+  const why = {
+    en: `This problem comes from your own material: “${source}”. ReThink checks it with the same exact verifier and remembers any mistake.`,
+    bn: `এই প্রশ্নটা তোমার নিজের পড়ার জিনিস থেকে: “${source}”। একই যাচাই পদ্ধতিতে দেখা হবে, ভুল হলে মনে রাখা হবে।`,
+  };
+  log.push({ call: "-", detail: "question taken from the student's uploaded material; numbers checked by the deterministic parser" });
+  return {
+    question: payload(token, vp, lang, { level: prof.profile?.educationLevel ?? null, goal: prof.profile?.goal.exam ?? prof.profile?.goal.track ?? null }),
+    plan: { mode: "material" as const, target: null, why, requireIndependent: false, ranking: [] },
+    intro: { text: why[lang], source: "deterministic" as const },
+    briefing: "",
+    summary: conceptSummary(state, q.concept, Date.now()),
+    memoryLog: log,
+    pendingCorrections: [] as string[],
+  };
+}

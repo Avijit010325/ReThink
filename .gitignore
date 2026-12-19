@@ -10,6 +10,9 @@
 *.tsbuildinfo
 next-env.d.ts
 
+# copied from node_modules by next.config.ts
+/public/tesseract/
+
 # tests
 /test-results/
 /playwright-report/

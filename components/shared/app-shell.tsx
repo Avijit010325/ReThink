@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { BarChart3, BookOpen, Brain, Briefcase, FlaskConical, GitCompare, Home, LogOut, School, Sparkles, Users } from "lucide-react";
+import { BarChart3, BookOpen, Brain, Briefcase, FileText, FlaskConical, GitCompare, Home, LogOut, School, Sparkles, Users } from "lucide-react";
 import type { MessageKey } from "@/lib/i18n";
 import { api } from "./api";
 import { LogoMark } from "./logo";
@@ -13,6 +13,7 @@ type NavItem = { href: string; key: MessageKey; Icon: typeof Home };
 const SCHOOL_NAV: NavItem[] = [
   { href: "/", key: "navHome", Icon: Home },
   { href: "/study", key: "navStudy", Icon: BookOpen },
+  { href: "/material", key: "navMaterial", Icon: FileText },
   { href: "/challenge", key: "navChallenge", Icon: Sparkles },
   { href: "/memory", key: "navMemory", Icon: Brain },
   { href: "/insights", key: "navInsights", Icon: BarChart3 },
@@ -21,6 +22,7 @@ const PLACEMENT_NAV: NavItem[] = [
   { href: "/", key: "navHome", Icon: Home },
   { href: "/placement", key: "navPlacement", Icon: Briefcase },
   { href: "/study", key: "navStudy", Icon: BookOpen },
+  { href: "/material", key: "navMaterial", Icon: FileText },
   { href: "/memory", key: "navMemory", Icon: Brain },
   { href: "/insights", key: "navInsights", Icon: BarChart3 },
 ];
@@ -28,7 +30,7 @@ const STUDENT_NAV = SCHOOL_NAV;
 /** Short labels for the mobile tab bar. */
 const SHORT: Record<string, { en: string; bn: string }> = {
   "/": { en: "Home", bn: "হোম" }, "/study": { en: "Study", bn: "পড়া" }, "/placement": { en: "Placement", bn: "প্লেসমেন্ট" },
-  "/challenge": { en: "Challenge", bn: "চ্যালেঞ্জ" }, "/memory": { en: "Memory", bn: "মেমরি" }, "/insights": { en: "Insights", bn: "অন্তর্দৃষ্টি" },
+  "/challenge": { en: "Challenge", bn: "চ্যালেঞ্জ" }, "/material": { en: "Notes", bn: "নোট" }, "/memory": { en: "Memory", bn: "মেমরি" }, "/insights": { en: "Insights", bn: "অন্তর্দৃষ্টি" },
   "/teacher": { en: "Dashboard", bn: "ড্যাশবোর্ড" }, "/teacher/classes": { en: "Classes", bn: "ক্লাস" }, "/compare": { en: "Compare", bn: "তুলনা" }, "/impact": { en: "Impact", bn: "প্রভাব" },
 };
 const TEACHER_NAV: NavItem[] = [
@@ -61,7 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="min-h-dvh pb-[calc(6.5rem+env(safe-area-inset-bottom))] xl:pb-0">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-[13.5px] focus:font-medium focus:text-ink focus:shadow-[var(--shadow-card)]">
         {lang === "en" ? "Skip to main content" : "মূল অংশে যান"}
       </a>
@@ -83,11 +85,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="sr-only sm:hidden">ReThink</span>
             </Link>
             {nav.length > 0 ? (
-              <nav aria-label="Main" className="hidden flex-1 justify-center md:flex">
+              <nav aria-label="Main" className="hidden flex-1 justify-center xl:flex">
                 <GlassNav ariaLabel="Main" active={activeHref} items={nav.map(({ href, key }) => ({ href, label: t(key) }))} />
               </nav>
             ) : (
-              <div className="hidden flex-1 md:block" />
+              <div className="hidden flex-1 xl:block" />
             )}
             <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
               <LangToggle />
@@ -118,8 +120,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
         {children}
       </main>
+      {/* Six student items need a wide screen, so the tab bar stays until the header menu fits. */}
       {nav.length > 0 && (
-        <nav className="fixed inset-x-0 bottom-0 z-30 px-2 pb-[max(env(safe-area-inset-bottom),10px)] md:hidden" aria-label="Main">
+        <nav className="fixed inset-x-0 bottom-0 z-30 px-2 pb-[max(env(safe-area-inset-bottom),10px)] xl:hidden" aria-label="Main">
           <div className="glass mx-auto max-w-md rounded-full border border-white/70 shadow-[0_12px_30px_-12px_rgba(16,24,40,0.35)]">
             <GlassNav ariaLabel="Main" active={activeHref} className="flex w-full justify-between gap-0.5 bg-transparent shadow-none" itemClassName="flex-1 min-w-0 px-1 py-1.5" size="sm"
               items={nav.map(({ href, key, Icon }) => ({ href, label: <span className="flex max-w-full flex-col items-center gap-0.5"><Icon className="size-[17px]" /><span className="max-w-full truncate text-[10px] leading-tight">{SHORT[href]?.[lang] ?? t(key)}</span></span> }))} />

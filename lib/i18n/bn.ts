@@ -18,6 +18,7 @@ export const bn: Record<MessageKey, string> = {
   solutionSteps: "সমাধানের ধাপ",
   navClasses: "ক্লাস",
   navHome: "হোম",
+  navMaterial: "আমার নোট",
   navStudy: "স্টাডি স্টুডিও",
   navPlacement: "প্লেসমেন্ট স্টুডিও",
   navChallenge: "ভিজ্যুয়াল চ্যালেঞ্জ",

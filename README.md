@@ -42,9 +42,10 @@ Students preparing for Class 7 maths, Madhyamik, HS, WBJEE, or campus placements
 
 ReThink is a bilingual (**English | বাংলা**) adaptive tutor that tracks *why* a student got something wrong, opens the next session with a question aimed at that exact mistake, refuses to count a lucky or guessed answer as mastery, and retires a misconception only after **two different questions are solved with verified working** (at least one without a story or picture). When that happens, it corrects the stored memory using Geniffy's `correct()`, preserving the earlier assessment in history.
 
-- **For students:** personalised **Learning map** and home dashboard, **Study Studio** (Learn / Practice / Exam), **Placement Studio** (SQL joins, `GROUP BY`, stacks, probability, plus official JD keyword matching), **Visual Challenge** (Spot the mistake, Order the fractions, probability wheel, stack prediction), **Interest Transfer Test**, **Learning Insights**, **My progress**, and **Learning Memory** (`/memory`, with original evidence, correction history, disputes, and **Forget me**).
+- **For students:** personalised **Learning map** and home dashboard, **Study Studio** (Learn / Practice / Exam), **Placement Studio** (SQL joins, `GROUP BY`, stacks, probability, plus official JD keyword matching), **Visual Challenge** (Spot the mistake, Order the fractions, probability wheel, stack prediction), **Interest Transfer Test**, **My material** (`/material`, upload a photo or PDF of your own notes and practise the problems in it), **Learning Insights**, **My progress**, and **Learning Memory** (`/memory`, with original evidence, correction history, disputes, and **Forget me**).
+- **My material (upload and OCR):** a digital PDF is read from its own text layer with no AI; a photo or scanned PDF is transcribed by Gemini; with no key, the browser can read a photo on the device with open-source Tesseract. The student checks and edits the text before saving, and the file itself is never stored. Deterministic rules (not the model) then find the problems ReThink can mark exactly (fraction sums, coloured-ball probability) and the chapters covered. **Practise my problems** runs them through the same verifier and mistake memory. A short summary goes to the student's Geniffy space; delete removes both.
 - **For teachers & coordinators:** real accounts with class join codes, **Teacher dashboard** reading each member's separate memory space, **Same Answer, Different Thinking** (`/compare`), **Memory impact** (`/impact`), targeted **Assignments** (marked done only from verified memory evidence), consent-gated student interests, and a student-visible *"Who viewed my data"* log.
-- **Safety & determinism:** a pure, deterministic engine diagnoses mistakes (M01–M06, P01–P03, J01–J03, G01–G03, S01–S02) with exact rational arithmetic and Bengali digits. Questions travel as HMAC-signed tokens without answers, and Gemini (optional) only rewords explanations and gives advisory readings—it never scores, verifies, masters, or writes memory.
+- **Safety & determinism:** a pure, deterministic engine diagnoses mistakes (M01–M06, P01–P03, J01–J03, G01–G03, S01–S02) with exact rational arithmetic and Bengali digits. Questions travel as HMAC-signed tokens without answers, and Gemini (optional) only rewords explanations, gives advisory readings and transcribes uploaded pages—it never scores, verifies, masters, or writes memory.
 
 | | |
 | --- | --- |
@@ -52,6 +53,7 @@ ReThink is a bilingual (**English | বাংলা**) adaptive tutor that track
 | ![Study Studio theme switcher](docs/screens/study-theme.jpg) | ![Placement practice](docs/screens/placement-practice.jpg) |
 | ![Onboarding](docs/screens/onboarding.jpg) | ![Memory inspector](docs/screens/memory.jpg) |
 | ![Same Answer Different Thinking](docs/screens/compare.jpg) | ![Mobile home](docs/screens/mobile-home.jpg) |
+| ![My material](docs/screens/material.jpg) | |
 
 ## How Geniffy is used
 
@@ -113,7 +115,7 @@ More detail: [docs/architecture.md](docs/architecture.md) · [docs/deploy-railwa
 ├── railway.worker.json        # Railway worker config
 ├── app/
 │   ├── api/                   # Next.js route handlers (auth, practice, memory, teacher, health, jobs)
-│   └── ...                    # App Router pages (/, /study, /practice, /transfer, /challenge, /placement, /memory, /insights, /progress, /settings, /onboarding, /teacher, /compare, /impact)
+│   └── ...                    # App Router pages (/, /study, /practice, /transfer, /challenge, /material, /placement, /memory, /insights, /progress, /settings, /onboarding, /teacher, /compare, /impact)
 ├── components/                # UI primitives, learn studio, practice, shared shell/nav
 ├── lib/
 │   ├── memory.ts              # the only module that talks to Geniffy
@@ -151,11 +153,11 @@ Fill in `.env.local` (never paste keys into code or commit `.env.local`):
 - `DATABASE_URL` — PostgreSQL URL (on Railway: `DATABASE_PUBLIC_URL` locally with `DATABASE_SSL=no-verify`, or `${{Postgres.DATABASE_URL}}` in Railway)
 - `SESSION_SECRET` — 16+ random chars (`openssl rand -base64 32`)
 - `TEACHER_DEMO_PASSWORD` — password for the synthetic demo teacher (Ms. Sen)
-- `GEMINI_API_KEY` — optional (falls back to deterministic wording when omitted)
+- `GEMINI_API_KEY` — optional (falls back to deterministic wording when omitted; also reads photos and scanned PDFs in My material)
 
 ```bash
 npm run test:live     # real Geniffy round trip: save, learn, briefing, correct(), forget
-npm run db:migrate    # applies schema migrations (prints schema version 2)
+npm run db:migrate    # applies schema migrations (prints schema version 3)
 npm run seed          # optional: seeds synthetic class history & syllabus (idempotent)
 npm run dev           # http://localhost:3000 (check /api/health)
 ```
@@ -180,8 +182,8 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs install, typechec
 
 | Layer | Choice |
 | --- | --- |
-| Frontend | Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, Radix UI, Framer Motion, Lucide, custom SVG charts |
-| Backend | Next.js route handlers (`standalone` Docker build), PostgreSQL via `pg` (in-process PGlite for local/tests), Zod, optional worker (`scripts/worker.ts`) |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, Radix UI, Framer Motion, Lucide, custom SVG charts, Tesseract.js (on-device OCR) |
+| Backend | Next.js route handlers (`standalone` Docker build), PostgreSQL via `pg` (in-process PGlite for local/tests), Zod, `unpdf` (PDF text), optional worker (`scripts/worker.ts`) |
 | AI model | Gemini (`gemini-2.5-flash` default, optional & advisory only, Zod-validated) |
 | Memory | [Geniffy](https://geniffy.com) (`geniffy` TypeScript SDK `^0.8.0`) |
 

@@ -10,6 +10,7 @@
 | `Route / is rendering with server caches disabled` | Dev-only notice after a hard reload | Harmless. |
 | `memory.local_test_mode` warning | You ran `npm run dev:local` (no Geniffy) | Expected. Use `npm run dev` with `GENIFFY_API_KEY` for real memory. |
 | `Could not find DevToolsActivePort` (browser automation) | Chrome remote debugging is off | Enable it at `chrome://inspect/#remote-debugging`. Not needed to use the app. |
+| My material: "AI reading isn't set up" for a photo | No `GEMINI_API_KEY` on the server | Add the key, or press **Read on this device** (Tesseract in the browser; downloads its language files from a CDN the first time), or type the text. Digital PDFs never need AI. |
 | Demo teacher sign-in returns 503 | `TEACHER_DEMO_PASSWORD` isn't set (live mode) | Set it in `.env.local` or Railway Variables. In local test mode the password defaults to `teacher-demo` and the Demo tab says so. |
 
 ## Expected 4xx responses (not bugs)

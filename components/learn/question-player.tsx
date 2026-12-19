@@ -33,6 +33,8 @@ export type PlayerProps = {
   reloadKey?: number;
   /** overrides the stage badge text */
   badge?: { en: string; bn: string };
+  /** play a problem from the student's own uploaded material instead of a generated one */
+  source?: { materialId: string; index: number };
 };
 
 const STAGE_LABEL: Record<number, { en: string; bn: string }> = {
@@ -41,7 +43,7 @@ const STAGE_LABEL: Record<number, { en: string; bn: string }> = {
   3: { en: "Stage 3 · exam format", bn: "ধাপ ৩ · পরীক্ষার ধাঁচ" },
 };
 
-export function QuestionPlayer({ concept, mode, stage, visual, onRecorded, controlledNext, reloadKey = 0, badge }: PlayerProps) {
+export function QuestionPlayer({ concept, mode, stage, visual, onRecorded, controlledNext, reloadKey = 0, badge, source }: PlayerProps) {
   const { t, lang } = useApp();
   const reduce = useReducedMotion();
   const [data, setData] = useState<Next | null>(null);
@@ -61,9 +63,13 @@ export function QuestionPlayer({ concept, mode, stage, visual, onRecorded, contr
   const langRef = useRef(lang);
   useEffect(() => { langRef.current = lang; }, [lang]);
 
+  const srcId = source?.materialId, srcIdx = source?.index;
   const fetchNext = useCallback(
     () =>
-      api<Next>("/api/questions/next", { method: "POST", json: { concept, mode, stage, presentation: visual ? "visual" : undefined, lang: langRef.current } }).then(
+      (srcId !== undefined && srcIdx !== undefined
+        ? api<Next>("/api/material/question", { method: "POST", json: { id: srcId, index: srcIdx, lang: langRef.current } })
+        : api<Next>("/api/questions/next", { method: "POST", json: { concept, mode, stage, presentation: visual ? "visual" : undefined, lang: langRef.current } })
+      ).then(
         (d) => {
           setData(d); setQ(d.question); setAnswer(""); setSeq([]); setReasoning(""); setWorking({}); setResult(null); setRecorded(false);
           setShowWorking(!!d.plan.requireIndependent || d.plan.mode === "verification"); setShowWhy(false); setAttemptId(crypto.randomUUID());
@@ -71,7 +77,7 @@ export function QuestionPlayer({ concept, mode, stage, visual, onRecorded, contr
         },
         (e: ApiError) => { setError(e); setBusy(null); },
       ),
-    [concept, mode, stage, visual],
+    [concept, mode, stage, visual, srcId, srcIdx],
   );
   useEffect(() => { void fetchNext(); }, [fetchNext, reloadKey]);
 

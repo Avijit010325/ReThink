@@ -180,6 +180,7 @@ export type RememberWrite =
   | { op: "syllabus"; bytes: Uint8Array; filename: string; title: string }
   /** a document the student confirmed (profile, preferences, a pasted job description); JSON kept word for word */
   | { op: "document"; kind: "profile" | "preferences" | "jd"; summary: string; data: unknown }
+  | { op: "material"; id: string; title: string; summary: string }
   | { op: "session"; event: SessionEvent };
 
 type RememberResult = {
@@ -190,6 +191,7 @@ type RememberResult = {
   correct: { id: number; corrected: boolean; source: Source };
   syllabus: Source;
   document: Source;
+  material: Source;
   session: Source;
 };
 
@@ -239,6 +241,14 @@ export async function remember<W extends RememberWrite>(subject: Subject, write:
           externalId, labels: { app: "rethink", event: write.kind }, timezone: "Asia/Kolkata",
         }))) as R;
     }
+    case "material":
+      // A short summary only: the student's own upload, labelled as such, never presented as a fact about them.
+      return (await call("memories.add (material)", name, () =>
+        api.memories.add({
+          messages: [{ role: "user", content: `I uploaded my study material "${write.title}". ${write.summary}` }],
+          title: `Study material: ${write.title}`,
+          externalId: `material-${write.id}`, labels: { app: "rethink", event: "material" }, timezone: "Asia/Kolkata",
+        }))) as R;
     case "session":
       return (await call("memories.add (session)", name, () =>
         api.memories.add({
