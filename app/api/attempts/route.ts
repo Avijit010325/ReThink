@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { submitAttempt } from "@/lib/services/learner";
 import { AttemptRequest } from "@/lib/validation";

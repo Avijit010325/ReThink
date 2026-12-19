@@ -1,10 +1,10 @@
-# ReThink architecture
+# Architecture
 
 ## Shape
 
 ```
 Browser (Next.js client components, no secrets)
-   │  JSON over /api/*  (signed httpOnly session cookie; signed question tokens)
+   │  JSON over /api/*  (httpOnly session cookie; signed question tokens)
    ▼
 Route handlers  app/api/**/route.ts
    │  lib/http.ts: request id, auth/role, rate limit, Zod validation, timeout, error mapping
@@ -57,7 +57,7 @@ the source is added. If it isn't there yet, the misconception shows "Verified ·
 ## Engine (deterministic)
 
 * `fractions.ts`: exact rationals (BigInt cross-multiplication), parsing incl. Bengali digits, mixed numbers.
-* `misconceptions.ts`: bug library M01–M06. Candidates by exact value; confirmed only with reasoning or working
+* `misconception-library.ts`: the bug library (M01–M06 and the other concepts' mistakes). `misconceptions.ts`: candidates by exact value; confirmed only with reasoning or working
   evidence; ambiguity or no match asks for working instead of guessing.
 * `verification.ts`: understanding verified only by checked working (any common multiple) or reasoning that
   contains both converted fractions; guesses and buggy reasoning never verify.
@@ -78,9 +78,9 @@ Outputs are Zod-validated; on any failure the deterministic text is used.
 ## Security and operations
 
 * Keys only in server env; `/api/health` reports configuration without secrets.
-* HMAC-signed session cookie (8 h), teacher role behind `TEACHER_DEMO_PASSWORD`, server-side role checks on every route.
+* Random session token in an httpOnly cookie (7 days, stored only as a hash); server-side role checks on every route. See [SECURITY.md](SECURITY.md).
 * Questions travel as HMAC-signed tokens (operands + target, no answer); submissions can't alter them.
-* Fixed-window rate limits per user/IP; 45 s route timeout; SDK timeout 20 s with its own safe retries.
+* Sliding-window rate limits per user/IP, kept in Postgres; 45 s route timeout; SDK timeout 20 s with its own safe retries.
 * JSON logs with request id and Geniffy `X-Request-ID`; no student free text or secrets in logs.
 * `MEMORY_MODE=local-test` is refused when `VERCEL_ENV=production`; live mode with no key returns 503.
 

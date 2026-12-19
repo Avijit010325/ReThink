@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import { audit, recentAudit } from "@/lib/db/accounts";
 import { getConsent, setConsent, viewersOf } from "@/lib/db/features";

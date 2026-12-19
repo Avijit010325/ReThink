@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { deleteProfilePart, getProfile, saveProfile } from "@/lib/services/profile";
 import { ProfileDelete, ProfileUpdate } from "@/lib/validation";

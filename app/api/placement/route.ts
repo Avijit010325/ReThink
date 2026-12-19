@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { placementView } from "@/lib/services/placement";
 

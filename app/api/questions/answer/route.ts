@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { answerQuestion } from "@/lib/services/studio";
 import { ConceptAnswerRequest } from "@/lib/validation";

@@ -17,8 +17,8 @@ npm run dev              # live: needs GENIFFY_API_KEY, DATABASE_URL, SESSION_SE
 npm run clean            # delete .next (fixes stale Turbopack errors)
 npm run dev:local:webpack  # if Turbopack can't open local ports (sandboxes)
 
-npm run typecheck && npm run lint && npm test     # 111 unit + integration tests (vitest)
-npm run build && npm run test:e2e                 # 12 Playwright tests (port 3100, local-test env)
+npm run typecheck && npm run lint && npm test     # 121 unit + integration tests (vitest)
+npm run build && npm run test:e2e                 # 16 Playwright tests (port 3100, local-test env)
 npm run test:live        # real Geniffy round trip; needs GENIFFY_API_KEY
 npm run db:migrate       # apply Postgres migrations (also run automatically on first request)
 npm run seed             # synthetic class + placement cohort
@@ -48,7 +48,7 @@ password defaults to `teacher-demo`.
 - `lib/http.ts` — `route()` wrapper: auth, rate limit, Zod body, timeout, error → status mapping.
 - `app/api/**/route.ts` — thin routes. `app/**/page.tsx` — client pages. `components/learn/*` — QuestionPlayer,
   LearningMap, HomeDashboard, ProfileWizard, ExamRunner. `components/shared/*` — app shell, glass nav, widgets.
-- `docs/` — architecture, deploy-railway, demo-script, evaluation, troubleshooting, screens.
+- Root `*.md` — evidence docs (ARCHITECTURE, SECURITY, TESTING…); keep their numbers true. `docs/` — deploy-railway, demo-script, evaluation, troubleshooting, screens.
 
 ## Rules (from the project brief; keep them)
 
@@ -84,7 +84,7 @@ Railway: `Dockerfile` + `railway.json` (web, healthcheck `/api/health/ready`), P
 
 ## Known gaps
 
-- Not yet deployed; live Geniffy and live Gemini paths are verified by tests and contracts, not against the real
+- Deployed on Vercel (see README). Live Geniffy and live Gemini paths are verified by tests and contracts, not against the real
   services from the build environment. Run `npm run test:live` with a real key.
 - Docker images were not test-built (no Docker daemon where they were written).
 - On-device OCR: `next.config.ts` copies Tesseract's worker/WASM from node_modules to `public/tesseract/` (git-ignored) so

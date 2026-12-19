@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { retheme } from "@/lib/services/studio";
 import { RethemeRequest } from "@/lib/validation";

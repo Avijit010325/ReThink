@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import { route } from "@/lib/http";
 import { analyse, MAX_TEXT } from "@/lib/services/material";

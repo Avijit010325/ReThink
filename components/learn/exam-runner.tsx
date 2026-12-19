@@ -50,7 +50,7 @@ export function ExamRunner({ concept, questions, minutes, onExit }: { concept: C
   const left = minutes * 60 - elapsed;
   useEffect(() => {
     if (left <= 0 && !summary && ids.length) void finish(ids);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fires once, when the timer reaches zero
   }, [left <= 0]);
 
   if (summary) return <ExamReport s={summary} onExit={onExit} />;

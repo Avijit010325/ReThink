@@ -47,5 +47,4 @@ retrieved. It is labelled as an engineering comparison.
 * Job-description matching is keyword-based and shows the matched words; it does not interpret the description.
 * Text-reasoning verification needs the converted fractions written out; a correct description without numbers asks
   for structured working instead (strict by design).
-* Rate limits are per server instance.
 * Local test mode keeps memory in process memory; it resets when the server restarts.

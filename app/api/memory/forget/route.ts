@@ -1,3 +1,4 @@
+import "server-only";
 import { cookieHeader } from "@/lib/auth";
 import { route } from "@/lib/http";
 import { forgetStudent } from "@/lib/services/inspector";

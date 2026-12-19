@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import { audit, classMembers, teacherClasses } from "@/lib/db/accounts";
 import { classAssignments, sharingInterests } from "@/lib/db/features";

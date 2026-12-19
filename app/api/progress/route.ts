@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { loadLearner, summarise, attemptSummary } from "@/lib/services/learner";
 

@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { startPractice } from "@/lib/services/learner";
 import { PracticeStartRequest } from "@/lib/validation";

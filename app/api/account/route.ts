@@ -1,3 +1,4 @@
+import "server-only";
 import { cookieHeader } from "@/lib/auth";
 import { AccountError, audit, changePassword, deleteUser, endAllSessions, recentAudit } from "@/lib/db/accounts";
 import { route } from "@/lib/http";

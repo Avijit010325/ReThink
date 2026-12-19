@@ -71,7 +71,7 @@ function Spot() {
       (x) => { setItem(x); setChoice(null); setReasoning(""); setResult(null); attemptId.current = crypto.randomUUID(); },
       (e: ApiError) => setError(e),
     );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load one item on mount; a language switch must not replace the question
   useEffect(() => { void load(); }, []);
 
   async function check() {

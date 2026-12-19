@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { examSummary } from "@/lib/services/studio";
 import { ExamSummaryRequest } from "@/lib/validation";

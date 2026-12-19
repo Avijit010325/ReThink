@@ -1,3 +1,4 @@
+import "server-only";
 import { audit, classMembers, createClass, deleteClass, joinClass, leaveClass, removeMember, studentClasses, teacherClasses } from "@/lib/db/accounts";
 import { route } from "@/lib/http";
 import { ClassAction } from "@/lib/validation";

@@ -8,7 +8,12 @@ export default defineConfig([
   {
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_" }],
+      "@typescript-eslint/no-explicit-any": "error",
+      "max-lines": ["error", 300],
+      "no-console": ["error", { allow: ["warn", "error"] }],
     },
   },
+  // Command-line scripts and the structured logger write to stdout on purpose.
+  { files: ["scripts/**", "lib/log.ts"], rules: { "no-console": "off" } },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "playwright-report/**", "test-results/**", "public/tesseract/**"]),
 ]);

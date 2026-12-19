@@ -1,3 +1,4 @@
+import "server-only";
 import { AuthError, checkTeacherPassword, teacherDemoStatus, cookieHeader, demoAccountsEnabled, sessionToken } from "@/lib/auth";
 import { audit, createSession, endSession, getUser, login, rateLimit } from "@/lib/db/accounts";
 import { memoryMode } from "@/lib/env";

@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { disputeAssessment } from "@/lib/services/inspector";
 import { DisputeRequest } from "@/lib/validation";

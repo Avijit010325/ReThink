@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { ingestSyllabus } from "@/lib/services/teacher";
 

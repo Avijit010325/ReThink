@@ -1,3 +1,4 @@
+import "server-only";
 import { demoOnly } from "@/lib/demo-guard";
 import { route } from "@/lib/http";
 import { compareAttempt, compareReset, compareStart } from "@/lib/services/demo";

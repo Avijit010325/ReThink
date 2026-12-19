@@ -1,3 +1,4 @@
+import "server-only";
 import { route } from "@/lib/http";
 import { analyse, extractUpload, UploadError } from "@/lib/services/material";
 

@@ -72,7 +72,14 @@ export default function ProgressPage() {
   if (!gate.ok || (loading && !data)) return <PageSkeleton />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (!data) return null;
-  if (!data.attempts.length) return <EmptyState title={t("emptyHistory")} action={<Button asChild><Link href="/practice">{t("startPractice")}</Link></Button>} />;
+  if (!data.attempts.length) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("progressTitle")}</h1>
+        <EmptyState title={t("emptyHistory")} action={<Button asChild><Link href="/practice">{t("startPractice")}</Link></Button>} />
+      </div>
+    );
+  }
 
   // Bucket real attempts by IST day.
   const byDay = new Map<string, ChartRow>();

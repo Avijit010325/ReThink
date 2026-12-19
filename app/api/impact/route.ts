@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import { route } from "@/lib/http";
 import { AccountError, getUser, teacherCanSee } from "@/lib/db/accounts";

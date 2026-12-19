@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import { route } from "@/lib/http";
 import { SPOT_OPTIONS, spotCheck, spotNew } from "@/lib/services/challenge";

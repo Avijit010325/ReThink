@@ -21,8 +21,9 @@ import { geminiConfigured } from "../env";
 import { forget, remember } from "../memory";
 import type { Person } from "../roster";
 import { ownQuestion } from "./studio";
+import { MAX_UPLOAD_BYTES } from "../constants";
 
-export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+export { MAX_UPLOAD_BYTES };
 export const MAX_TEXT = 20_000;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 
@@ -50,7 +51,7 @@ const OCR_SYSTEM =
 /** Reads an uploaded file into text. Never saves anything. */
 export async function extractUpload(file: { bytes: Uint8Array; type: string; name: string }): Promise<Extracted> {
   if (file.bytes.byteLength === 0) throw new UploadError("The file is empty.");
-  if (file.bytes.byteLength > MAX_UPLOAD_BYTES) throw new UploadError("That file is over 8 MB. Try a smaller photo or fewer pages.", 413);
+  if (file.bytes.byteLength > MAX_UPLOAD_BYTES) throw new UploadError("That file is over 4 MB. Try a smaller photo or fewer pages.", 413);
   const isPdf = file.type === "application/pdf" || (file.bytes[0] === 0x25 && file.bytes[1] === 0x50 && file.bytes[2] === 0x44 && file.bytes[3] === 0x46); // %PDF
   const isImage = IMAGE_TYPES.includes(file.type);
   if (!isPdf && !isImage) throw new UploadError("Upload a photo (JPG, PNG, WebP, HEIC) or a PDF.", 415);
@@ -94,7 +95,7 @@ export function analyse(text: string) {
 
 type Row = { id: string; title: string; text: string; engine: string; problems: OwnProblem[]; chapters: ReturnType<typeof matchChapters>; questions: number | null; created_at: Date };
 
-const summaryOf = (title: string, a: ReturnType<typeof analyse>) => {
+const summaryOf = (a: ReturnType<typeof analyse>) => {
   const ch = a.chapters.map((c) => c.name.en).join(", ") || "no chapter recognised";
   return `It covers: ${ch}. It has ${a.problems.length} practice problem${a.problems.length === 1 ? "" : "s"} ReThink can check${a.problems.length ? ` (for example ${a.problems.slice(0, 3).map((p) => p.label).join("; ")})` : ""}.`;
 };
@@ -113,7 +114,7 @@ export async function saveMaterial(person: Person, input: { title: string; text:
   // A short summary goes to the student's own Geniffy space so later sessions know what they're studying.
   // If memory is unavailable, the row is rolled back: live mode fails clearly rather than half-saving.
   try {
-    await remember({ kind: "student", id: person.id }, { op: "material", id, title: input.title.trim().slice(0, 120) || "My notes", summary: summaryOf(input.title, a) });
+    await remember({ kind: "student", id: person.id }, { op: "material", id, title: input.title.trim().slice(0, 120) || "My notes", summary: summaryOf(a) });
   } catch (e) {
     await d.query("delete from materials where id = $1", [id]);
     throw e;

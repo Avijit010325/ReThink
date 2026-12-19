@@ -1,3 +1,4 @@
+import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { route } from "@/lib/http";
 import { runBatch } from "@/lib/services/jobs";
