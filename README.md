@@ -28,7 +28,7 @@
 | | |
 | --- | --- |
 | Video (3 minutes) | _Pending upload_ — follow [docs/demo-script.md](docs/demo-script.md) |
-| Live app | _Pending deployment_ — Railway guide in [docs/deploy-railway.md](docs/deploy-railway.md) |
+| Live app | [https://re-think-lake.vercel.app](https://re-think-lake.vercel.app) (Vercel + Supabase Postgres + Geniffy; Railway guide in [docs/deploy-railway.md](docs/deploy-railway.md)) |
 | Slides (PDF) | _Pending upload_ — add `docs/slides.pdf` before final submission |
 | Problem statement | PS-03 · Adaptive Tutoring from Past Mistakes ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
 
